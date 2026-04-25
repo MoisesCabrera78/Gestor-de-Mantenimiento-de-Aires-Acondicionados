@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AiresManager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --surface2: #f8f8f7;
+      --border: #e5e5e3;
+      --border2: #d4d4d0;
+      --text: #1c1c1a;
+      --text2: #6b6b67;
+      --text3: #9b9b97;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-text: #15803d;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-text: #b91c1c;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-text: #6d28d9;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: 'Geist', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* LAYOUT */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 10;
+    }
+    .sidebar-logo {
+      padding: 20px 16px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: #1d4ed8;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 18px; height: 18px; }
+    .logo-text { font-weight: 600; font-size: 15px; }
+    .logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+    .nav { flex: 1; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.12s;
+      font-size: 13.5px;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-item:hover { background: var(--bg); color: var(--text); }
+    .nav-item.active { background: var(--blue-bg); color: var(--blue-text); font-weight: 500; }
+    .nav-item .badge-count {
+      margin-left: auto;
+      background: var(--border);
+      color: var(--text2);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .nav-section { font-size: 11px; font-weight: 600; color: var(--text3); padding: 12px 10px 4px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    /* MAIN */
+    .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 5;
+    }
+    .topbar-title { font-size: 16px; font-weight: 600; }
+    .topbar-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius);
+      font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.12s;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--blue); color: white; border-color: var(--blue); }
+    .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn svg { width: 14px; height: 14px; }
+
+    .content { padding: 24px 28px; flex: 1; }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* KPI CARDS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--text3); font-weight: 500; letter-spacing: 0.02em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .kpi-label .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .kpi-value { font-size: 28px; font-weight: 600; color: var(--text); line-height: 1; }
+    .kpi-foot { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+    /* GRID 2-COL */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .grid-2-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-title { font-size: 13.5px; font-weight: 600; }
+    .card-body { padding: 0; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface2); }
+    .text-muted { color: var(--text3); font-size: 12px; }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex; align-items: center;
+      font-size: 11.5px; font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-pend { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-proc { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-comp { background: var(--green-bg); color: var(--green-text); }
+    .badge-canc { background: var(--red-bg); color: var(--red-text); }
+    .badge-active { background: var(--green-bg); color: var(--green-text); }
+    .badge-inactive { background: var(--bg); color: var(--text3); }
+    .badge-tipo { background: var(--purple-bg); color: var(--purple-text); }
+
+    /* AVATAR */
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* SEARCH + FILTERS */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .search-input {
+      flex: 1;
+      padding: 7px 12px 7px 34px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      position: relative;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .search-wrap { position: relative; flex: 1; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text3); pointer-events: none; }
+    select.filter {
+      padding: 7px 10px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    select.filter:focus { border-color: var(--blue); }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 480px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 15px; font-weight: 600; }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--text3); padding: 2px; border-radius: 4px; }
+    .modal-close:hover { color: var(--text); background: var(--bg); }
+    .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 12px; font-weight: 500; color: var(--text2); }
+    .form-input, .form-select, .form-textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      width: 100%;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* DASH ITEMS */
+    .dash-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dash-item:last-child { border-bottom: none; }
+    .dash-info { flex: 1; min-width: 0; }
+    .dash-name { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dash-detail { font-size: 12px; color: var(--text3); }
+    .dash-right { font-size: 12px; color: var(--text2); text-align: right; flex-shrink: 0; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--text);
+      color: white;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--red); }
+    .toast.success { background: var(--green); }
+
+    /* EMPTY STATE */
+    .empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 13px; }
+
+    /* ACTION ICONS */
+    .action-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--text3); padding: 4px; border-radius: 4px;
+      display: inline-flex;
+    }
+    .action-btn:hover { color: var(--text); background: var(--bg); }
+    .action-btn svg { width: 14px; height: 14px; }
+    .actions-cell { display: flex; gap: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.04Z"/>
+          <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.04Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">AiresManager</div>
+        <div class="logo-sub">Panel de gestión</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-section">General</div>
+      <button class="nav-item active" onclick="navigate('dashboard', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+
+      <div class="nav-section">Gestión</div>
+      <button class="nav-item" onclick="navigate('clientes', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clientes
+        <span class="badge-count" id="nav-count-clientes">—</span>
+      </button>
+      <button class="nav-item" onclick="navigate('equipos', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Equipos
+        <span class="badge-count" id="nav-count-equipos">—</span>
+      </button>
+      <button class="nav-item" onclick="navigate('servicios', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Servicios
+        <span class="badge-count" id="nav-count-servicios">—</span>
+      </button>
+      <button class="nav-item" onclick="navigate('tecnicos', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Técnicos
+        <span class="badge-count" id="nav-count-tecnicos">—</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-sub" id="topbar-sub">Resumen general del sistema</div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span class="dot" style="background:#2563eb"></span>Clientes activos</div>
+            <div class="kpi-value" id="kpi-clientes">—</div>
+            <div class="kpi-foot">registrados en el sistema</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span class="dot" style="background:#7c3aed"></span>Equipos</div>
+            <div class="kpi-value" id="kpi-equipos">—</div>
+            <div class="kpi-foot">en inventario</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span class="dot" style="background:#d97706"></span>Servicios</div>
+            <div class="kpi-value" id="kpi-servicios">—</div>
+            <div class="kpi-foot">órdenes totales</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span class="dot" style="background:#16a34a"></span>Técnicos</div>
+            <div class="kpi-value" id="kpi-tecnicos">—</div>
+            <div class="kpi-foot">activos en el equipo</div>
+          </div>
+        </div>
+
+        <div class="grid-2-3">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Últimos servicios</span>
+              <button class="btn" onclick="navigate('servicios', document.querySelector('[onclick*=servicios]'))">Ver todos</button>
+            </div>
+            <div class="card-body" id="dash-servicios-list">
+              <div class="empty">Cargando...</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Técnicos</span>
+            </div>
+            <div class="card-body" id="dash-tecnicos-list">
+              <div class="empty">Cargando...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Servicios por estado</span>
+            </div>
+            <div class="card-body" id="dash-estados">
+              <div class="empty">Cargando...</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Clientes recientes</span>
+            </div>
+            <div class="card-body" id="dash-clientes-list">
+              <div class="empty">Cargando...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="page-clientes" class="page">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-input" placeholder="Buscar por nombre, teléfono o email..." id="search-clientes" oninput="filterClientes()">
+          </div>
+          <select class="filter" id="filter-cliente-estado" onchange="filterClientes()">
+            <option value="">Todos</option>
+            <option value="1">Activos</option>
+            <option value="0">Inactivos</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Teléfono</th>
+                  <th>Email</th>
+                  <th>Dirección</th>
+                  <th>Equipos</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-clientes">
+                <tr><td colspan="7" class="empty">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- EQUIPOS -->
+      <div id="page-equipos" class="page">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-input" placeholder="Buscar por marca, modelo o cliente..." id="search-equipos" oninput="filterEquipos()">
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Equipo</th>
+                  <th>Cliente</th>
+                  <th>Número de serie</th>
+                  <th>Tonelaje/BTU</th>
+                  <th>Ubicación</th>
+                  <th>Instalación</th>
+                  <th>Servicios</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-equipos">
+                <tr><td colspan="8" class="empty">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICIOS -->
+      <div id="page-servicios" class="page">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-input" placeholder="Buscar por cliente, técnico o descripción..." id="search-servicios" oninput="filterServicios()">
+          </div>
+          <select class="filter" id="filter-tipo" onchange="filterServicios()">
+            <option value="">Todos los tipos</option>
+            <option>Mantenimiento</option>
+            <option>Reparación</option>
+            <option>Instalación</option>
+            <option>Diagnóstico</option>
+            <option>Garantía</option>
+          </select>
+          <select class="filter" id="filter-estado" onchange="filterServicios()">
+            <option value="">Todos los estados</option>
+            <option>Pendiente</option>
+            <option>En Proceso</option>
+            <option>Completado</option>
+            <option>Cancelado</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Cliente / Equipo</th>
+                  <th>Técnico</th>
+                  <th>Costo</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-servicios">
+                <tr><td colspan="7" class="empty">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECNICOS -->
+      <div id="page-tecnicos" class="page">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-input" placeholder="Buscar por nombre o especialidad..." id="search-tecnicos" oninput="filterTecnicos()">
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Técnico</th>
+                  <th>Teléfono</th>
+                  <th>Especialidad</th>
+                  <th>Servicios</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tecnicos">
+                <tr><td colspan="6" class="empty">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Modal Cliente -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cliente-title">Nuevo cliente</span>
+      <button class="modal-close" onclick="closeModal('modal-cliente')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cliente-id">
+      <div class="form-group">
+        <label class="form-label">Nombre *</label>
+        <input class="form-input" id="cliente-nombre" placeholder="Nombre completo o empresa">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Teléfono *</label>
+          <input class="form-input" id="cliente-telefono" placeholder="809-000-0000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="cliente-email" type="email" placeholder="correo@ejemplo.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dirección</label>
+        <input class="form-input" id="cliente-direccion" placeholder="Dirección completa">
+      </div>
+      <div class="form-group" id="cliente-activo-group" style="display:none">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="cliente-activo">
+          <option value="true">Activo</option>
+          <option value="false">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Técnico -->
+<div class="modal-overlay" id="modal-tecnico">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-tecnico-title">Nuevo técnico</span>
+      <button class="modal-close" onclick="closeModal('modal-tecnico')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="tecnico-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre *</label>
+          <input class="form-input" id="tecnico-nombre" placeholder="Nombre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Apellido *</label>
+          <input class="form-input" id="tecnico-apellido" placeholder="Apellido">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Teléfono *</label>
+          <input class="form-input" id="tecnico-telefono" placeholder="809-000-0000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Especialidad</label>
+          <input class="form-input" id="tecnico-especialidad" placeholder="ej. Instalación, Refrigeración">
+        </div>
+      </div>
+      <div class="form-group" id="tecnico-activo-group" style="display:none">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="tecnico-activo">
+          <option value="true">Activo</option>
+          <option value="false">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-tecnico')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveTecnico()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Equipo -->
+<div class="modal-overlay" id="modal-equipo">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-equipo-title">Nuevo equipo</span>
+      <button class="modal-close" onclick="closeModal('modal-equipo')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="equipo-id">
+      <div class="form-group">
+        <label class="form-label">Cliente *</label>
+        <select class="form-select" id="equipo-clienteId"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Marca *</label>
+          <input class="form-input" id="equipo-marca" placeholder="ej. LG, Samsung, Carrier">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Modelo *</label>
+          <input class="form-input" id="equipo-modelo" placeholder="Modelo del equipo">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Número de serie</label>
+          <input class="form-input" id="equipo-serie" placeholder="Serial">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tonelaje / BTU</label>
+          <input class="form-input" id="equipo-btu" placeholder="ej. 1 ton, 12000 BTU">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ubicación</label>
+          <input class="form-input" id="equipo-ubicacion" placeholder="Sala, oficina, cuarto...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha de instalación</label>
+          <input class="form-input" type="date" id="equipo-fecha">
+        </div>
+      </div>
+      <div class="form-group" id="equipo-activo-group" style="display:none">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="equipo-activo">
+          <option value="true">Activo</option>
+          <option value="false">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-equipo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEquipo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Servicio -->
+<div class="modal-overlay" id="modal-servicio">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-servicio-title">Nuevo servicio</span>
+      <button class="modal-close" onclick="closeModal('modal-servicio')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="servicio-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Equipo *</label>
+          <select class="form-select" id="servicio-equipoId"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Técnico *</label>
+          <select class="form-select" id="servicio-tecnicoId"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tipo de servicio *</label>
+          <select class="form-select" id="servicio-tipo">
+            <option>Mantenimiento</option>
+            <option>Reparación</option>
+            <option>Instalación</option>
+            <option>Diagnóstico</option>
+            <option>Garantía</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha *</label>
+          <input class="form-input" type="datetime-local" id="servicio-fecha">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-textarea" id="servicio-descripcion" placeholder="Describe el trabajo a realizar..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Costo (RD$) *</label>
+          <input class="form-input" type="number" id="servicio-costo" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="servicio-estado">
+            <option>Pendiente</option>
+            <option>En Proceso</option>
+            <option>Completado</option>
+            <option>Cancelado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observaciones</label>
+        <textarea class="form-textarea" id="servicio-observaciones" placeholder="Notas adicionales..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-servicio')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveServicio()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';  // mismo origen — el backend sirve este archivo
+
+// ──────────────────────────── STATE ────────────────────────────
+let clientes = [], equipos = [], servicios = [], tecnicos = [];
+
+// ──────────────────────────── UTILS ────────────────────────────
+function initials(name = '') {
+  return name.trim().split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+}
+
+function estadoBadge(e) {
+  const map = { 'Pendiente': 'badge-pend', 'En Proceso': 'badge-proc', 'Completado': 'badge-comp', 'Cancelado': 'badge-canc' };
+  return `<span class="badge ${map[e] || 'badge-pend'}">${e || '—'}</span>`;
+}
+
+function activoBadge(a) {
+  return a ? '<span class="badge badge-active">Activo</span>' : '<span class="badge badge-inactive">Inactivo</span>';
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function fmtMoney(n) {
+  return 'RD$' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ──────────────────────────── API ────────────────────────────
+async function apiFetch(path, opts = {}) {
+  try {
+    const r = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts
+    });
+    if (!r.ok) {
+      const err = await r.text();
+      throw new Error(err || r.statusText);
+    }
+    if (r.status === 204) return null;
+    return await r.json();
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+    throw e;
+  }
+}
+
+// ──────────────────────────── NAVIGATION ────────────────────────────
+const pageMeta = {
+  dashboard: { title: 'Dashboard', sub: 'Resumen general del sistema', actions: '' },
+  clientes:  { title: 'Clientes',  sub: 'Gestión de clientes', actions: '<button class="btn btn-primary" onclick="openNuevoCliente()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Nuevo cliente</button>' },
+  equipos:   { title: 'Equipos',   sub: 'Inventario de equipos de A/C', actions: '<button class="btn btn-primary" onclick="openNuevoEquipo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Nuevo equipo</button>' },
+  servicios: { title: 'Servicios', sub: 'Órdenes de servicio técnico', actions: '<button class="btn btn-primary" onclick="openNuevoServicio()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Nuevo servicio</button>' },
+  tecnicos:  { title: 'Técnicos',  sub: 'Personal técnico', actions: '<button class="btn btn-primary" onclick="openNuevoTecnico()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Nuevo técnico</button>' },
+};
+
+function navigate(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const m = pageMeta[page];
+  document.getElementById('topbar-title').textContent = m.title;
+  document.getElementById('topbar-sub').textContent = m.sub;
+  document.getElementById('topbar-actions').innerHTML = m.actions;
+}
+
+// ──────────────────────────── LOAD DATA ────────────────────────────
+async function loadAll() {
+  [clientes, equipos, servicios, tecnicos] = await Promise.all([
+    apiFetch('/api/Clientes').catch(() => []),
+    apiFetch('/api/Equipos').catch(() => []),
+    apiFetch('/api/Servicios').catch(() => []),
+    apiFetch('/api/Tecnicos').catch(() => [])
+  ]);
+
+  // KPIs
+  document.getElementById('kpi-clientes').textContent = clientes.filter(c => c.isActive).length;
+  document.getElementById('kpi-equipos').textContent = equipos.filter(e => e.isActive).length;
+  document.getElementById('kpi-servicios').textContent = servicios.length;
+  document.getElementById('kpi-tecnicos').textContent = tecnicos.filter(t => t.isActive).length;
+
+  // Nav counts
+  document.getElementById('nav-count-clientes').textContent = clientes.length;
+  document.getElementById('nav-count-equipos').textContent = equipos.length;
+  document.getElementById('nav-count-servicios').textContent = servicios.length;
+  document.getElementById('nav-count-tecnicos').textContent = tecnicos.length;
+
+  renderDashboard();
+  renderClientes(clientes);
+  renderEquipos(equipos);
+  renderServicios(servicios);
+  renderTecnicos(tecnicos);
+}
+
+// ──────────────────────────── DASHBOARD ────────────────────────────
+function renderDashboard() {
+  // últimos servicios
+  const latest = [...servicios].sort((a, b) => new Date(b.fechaServicio) - new Date(a.fechaServicio)).slice(0, 6);
+  document.getElementById('dash-servicios-list').innerHTML = latest.length
+    ? latest.map(s => `
+      <div class="dash-item">
+        <div class="dash-info">
+          <div class="dash-name">${s.clienteNombre || 'Cliente'}</div>
+          <div class="dash-detail">${s.tipoServicio} · ${s.equipoDesc || ''}</div>
+        </div>
+        <div class="dash-right">
+          ${estadoBadge(s.estado)}<br>
+          <span style="font-size:11px;color:var(--text3)">${fmtDate(s.fechaServicio)}</span>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Sin servicios registrados</div>';
+
+  // técnicos
+  const tecActivos = tecnicos.filter(t => t.isActive);
+  document.getElementById('dash-tecnicos-list').innerHTML = tecActivos.length
+    ? tecActivos.slice(0, 6).map(t => `
+      <div class="dash-item">
+        <div class="avatar">${initials(t.nombreCompleto)}</div>
+        <div class="dash-info">
+          <div class="dash-name">${t.nombreCompleto}</div>
+          <div class="dash-detail">${t.especialidad || 'Técnico general'}</div>
+        </div>
+        <div class="dash-right">${t.serviciosCount || 0} serv.</div>
+      </div>`).join('')
+    : '<div class="empty">Sin técnicos registrados</div>';
+
+  // estados
+  const estados = ['Pendiente', 'En Proceso', 'Completado', 'Cancelado'];
+  const counts = {};
+  estados.forEach(e => counts[e] = servicios.filter(s => s.estado === e).length);
+  document.getElementById('dash-estados').innerHTML = estados.map(e => `
+    <div class="dash-item">
+      <div class="dash-info"><div class="dash-name">${estadoBadge(e)}</div></div>
+      <div class="dash-right" style="font-size:16px;font-weight:600">${counts[e]}</div>
+    </div>`).join('');
+
+  // clientes recientes
+  const cliRecientes = [...clientes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+  document.getElementById('dash-clientes-list').innerHTML = cliRecientes.length
+    ? cliRecientes.map(c => `
+      <div class="dash-item">
+        <div class="avatar">${initials(c.nombre)}</div>
+        <div class="dash-info">
+          <div class="dash-name">${c.nombre}</div>
+          <div class="dash-detail">${c.telefono}</div>
+        </div>
+        <div class="dash-right">${c.equiposCount || 0} equip.</div>
+      </div>`).join('')
+    : '<div class="empty">Sin clientes registrados</div>';
+}
+
+// ──────────────────────────── CLIENTES ────────────────────────────
+function renderClientes(list) {
+  const tbody = document.getElementById('tbody-clientes');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar">${initials(c.nombre)}</div>
+        <span style="font-weight:500">${c.nombre}</span>
+      </div></td>
+      <td>${c.telefono}</td>
+      <td class="text-muted">${c.email || '—'}</td>
+      <td class="text-muted">${c.direccion || '—'}</td>
+      <td><span style="font-weight:500">${c.equiposCount || 0}</span></td>
+      <td>${activoBadge(c.isActive)}</td>
+      <td><div class="actions-cell">
+        <button class="action-btn" title="Editar" onclick="editCliente(${c.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="action-btn" title="Eliminar" onclick="deleteCliente(${c.id}, '${c.nombre.replace(/'/g, "\\'")}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function filterClientes() {
+  const q = document.getElementById('search-clientes').value.toLowerCase();
+  const est = document.getElementById('filter-cliente-estado').value;
+  let list = clientes.filter(c => {
+    const match = c.nombre.toLowerCase().includes(q) || c.telefono.includes(q) || (c.email || '').toLowerCase().includes(q);
+    const estMatch = est === '' ? true : est === '1' ? c.isActive : !c.isActive;
+    return match && estMatch;
+  });
+  renderClientes(list);
+}
+
+function openNuevoCliente() {
+  document.getElementById('modal-cliente-title').textContent = 'Nuevo cliente';
+  document.getElementById('cliente-id').value = '';
+  document.getElementById('cliente-nombre').value = '';
+  document.getElementById('cliente-telefono').value = '';
+  document.getElementById('cliente-email').value = '';
+  document.getElementById('cliente-direccion').value = '';
+  document.getElementById('cliente-activo-group').style.display = 'none';
+  openModal('modal-cliente');
+}
+
+function editCliente(id) {
+  const c = clientes.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('modal-cliente-title').textContent = 'Editar cliente';
+  document.getElementById('cliente-id').value = c.id;
+  document.getElementById('cliente-nombre').value = c.nombre;
+  document.getElementById('cliente-telefono').value = c.telefono;
+  document.getElementById('cliente-email').value = c.email || '';
+  document.getElementById('cliente-direccion').value = c.direccion || '';
+  document.getElementById('cliente-activo-group').style.display = 'block';
+  document.getElementById('cliente-activo').value = String(c.isActive);
+  openModal('modal-cliente');
+}
+
+async function saveCliente() {
+  const id = document.getElementById('cliente-id').value;
+  const nombre = document.getElementById('cliente-nombre').value.trim();
+  const telefono = document.getElementById('cliente-telefono').value.trim();
+  if (!nombre) { showToast('El nombre es obligatorio', 'error'); return; }
+  if (!telefono) { showToast('El teléfono es obligatorio', 'error'); return; }
+
+  const body = {
+    nombre,
+    telefono,
+    email: document.getElementById('cliente-email').value.trim() || null,
+    direccion: document.getElementById('cliente-direccion').value.trim() || null,
+  };
+
+  try {
+    if (id) {
+      await apiFetch(`/api/Clientes/${id}`, { method: 'PUT', body: JSON.stringify({ id: +id, ...body, isActive: document.getElementById('cliente-activo').value === 'true' }) });
+      showToast('Cliente actualizado');
+    } else {
+      await apiFetch('/api/Clientes', { method: 'POST', body: JSON.stringify(body) });
+      showToast('Cliente creado');
+    }
+    closeModal('modal-cliente');
+    await loadAll();
+  } catch {}
+}
+
+async function deleteCliente(id, nombre) {
+  if (!confirm(`¿Eliminar al cliente "${nombre}"?`)) return;
+  try {
+    await apiFetch(`/api/Clientes/${id}`, { method: 'DELETE' });
+    showToast('Cliente eliminado');
+    await loadAll();
+  } catch {}
+}
+
+// ──────────────────────────── TÉCNICOS ────────────────────────────
+function renderTecnicos(list) {
+  const tbody = document.getElementById('tbody-tecnicos');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = list.map(t => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar">${initials(t.nombreCompleto)}</div>
+        <span style="font-weight:500">${t.nombreCompleto}</span>
+      </div></td>
+      <td>${t.telefono}</td>
+      <td class="text-muted">${t.especialidad || '—'}</td>
+      <td>${t.serviciosCount || 0}</td>
+      <td>${activoBadge(t.isActive)}</td>
+      <td><div class="actions-cell">
+        <button class="action-btn" title="Editar" onclick="editTecnico(${t.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="action-btn" title="Eliminar" onclick="deleteTecnico(${t.id}, '${t.nombreCompleto.replace(/'/g, "\\'")}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function filterTecnicos() {
+  const q = document.getElementById('search-tecnicos').value.toLowerCase();
+  renderTecnicos(tecnicos.filter(t => t.nombreCompleto.toLowerCase().includes(q) || (t.especialidad || '').toLowerCase().includes(q)));
+}
+
+function openNuevoTecnico() {
+  document.getElementById('modal-tecnico-title').textContent = 'Nuevo técnico';
+  ['tecnico-id','tecnico-nombre','tecnico-apellido','tecnico-telefono','tecnico-especialidad'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tecnico-activo-group').style.display = 'none';
+  openModal('modal-tecnico');
+}
+
+function editTecnico(id) {
+  const t = tecnicos.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('modal-tecnico-title').textContent = 'Editar técnico';
+  document.getElementById('tecnico-id').value = t.id;
+  document.getElementById('tecnico-nombre').value = t.nombre;
+  document.getElementById('tecnico-apellido').value = t.apellido;
+  document.getElementById('tecnico-telefono').value = t.telefono;
+  document.getElementById('tecnico-especialidad').value = t.especialidad || '';
+  document.getElementById('tecnico-activo-group').style.display = 'block';
+  document.getElementById('tecnico-activo').value = String(t.isActive);
+  openModal('modal-tecnico');
+}
+
+async function saveTecnico() {
+  const id = document.getElementById('tecnico-id').value;
+  const nombre = document.getElementById('tecnico-nombre').value.trim();
+  const apellido = document.getElementById('tecnico-apellido').value.trim();
+  const telefono = document.getElementById('tecnico-telefono').value.trim();
+  if (!nombre || !apellido) { showToast('Nombre y apellido son obligatorios', 'error'); return; }
+  if (!telefono) { showToast('El teléfono es obligatorio', 'error'); return; }
+  const body = { nombre, apellido, telefono, especialidad: document.getElementById('tecnico-especialidad').value.trim() || null };
+  try {
+    if (id) {
+      await apiFetch(`/api/Tecnicos/${id}`, { method: 'PUT', body: JSON.stringify({ id: +id, ...body, isActive: document.getElementById('tecnico-activo').value === 'true' }) });
+      showToast('Técnico actualizado');
+    } else {
+      await apiFetch('/api/Tecnicos', { method: 'POST', body: JSON.stringify(body) });
+      showToast('Técnico creado');
+    }
+    closeModal('modal-tecnico');
+    await loadAll();
+  } catch {}
+}
+
+async function deleteTecnico(id, nombre) {
+  if (!confirm(`¿Eliminar al técnico "${nombre}"?`)) return;
+  try {
+    await apiFetch(`/api/Tecnicos/${id}`, { method: 'DELETE' });
+    showToast('Técnico eliminado');
+    await loadAll();
+  } catch {}
+}
+
+// ──────────────────────────── EQUIPOS ────────────────────────────
+function renderEquipos(list) {
+  const tbody = document.getElementById('tbody-equipos');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = list.map(e => `
+    <tr>
+      <td><span style="font-weight:500">${e.marca}</span> <span class="text-muted">${e.modelo}</span></td>
+      <td>${e.clienteNombre || '—'}</td>
+      <td class="text-muted">${e.numeroSerie || '—'}</td>
+      <td class="text-muted">${e.tonelajeBtu || '—'}</td>
+      <td class="text-muted">${e.ubicacion || '—'}</td>
+      <td class="text-muted">${e.fechaInstalacion ? fmtDate(e.fechaInstalacion) : '—'}</td>
+      <td>${e.serviciosCount || 0}</td>
+      <td><div class="actions-cell">
+        <button class="action-btn" title="Editar" onclick="editEquipo(${e.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="action-btn" title="Eliminar" onclick="deleteEquipo(${e.id}, '${e.marca} ${e.modelo}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function filterEquipos() {
+  const q = document.getElementById('search-equipos').value.toLowerCase();
+  renderEquipos(equipos.filter(e =>
+    e.marca.toLowerCase().includes(q) ||
+    e.modelo.toLowerCase().includes(q) ||
+    (e.clienteNombre || '').toLowerCase().includes(q)
+  ));
+}
+
+function openNuevoEquipo() {
+  document.getElementById('modal-equipo-title').textContent = 'Nuevo equipo';
+  document.getElementById('equipo-id').value = '';
+  ['equipo-marca','equipo-modelo','equipo-serie','equipo-btu','equipo-ubicacion','equipo-fecha'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('equipo-activo-group').style.display = 'none';
+  const sel = document.getElementById('equipo-clienteId');
+  sel.innerHTML = clientes.filter(c => c.isActive).map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+  openModal('modal-equipo');
+}
+
+function editEquipo(id) {
+  const e = equipos.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('modal-equipo-title').textContent = 'Editar equipo';
+  document.getElementById('equipo-id').value = e.id;
+  document.getElementById('equipo-marca').value = e.marca;
+  document.getElementById('equipo-modelo').value = e.modelo;
+  document.getElementById('equipo-serie').value = e.numeroSerie || '';
+  document.getElementById('equipo-btu').value = e.tonelajeBtu || '';
+  document.getElementById('equipo-ubicacion').value = e.ubicacion || '';
+  document.getElementById('equipo-fecha').value = e.fechaInstalacion ? e.fechaInstalacion.substring(0, 10) : '';
+  document.getElementById('equipo-activo-group').style.display = 'block';
+  document.getElementById('equipo-activo').value = String(e.isActive);
+  const sel = document.getElementById('equipo-clienteId');
+  sel.innerHTML = clientes.map(c => `<option value="${c.id}" ${c.id === e.clienteId ? 'selected' : ''}>${c.nombre}</option>`).join('');
+  openModal('modal-equipo');
+}
+
+async function saveEquipo() {
+  const id = document.getElementById('equipo-id').value;
+  const marca = document.getElementById('equipo-marca').value.trim();
+  const modelo = document.getElementById('equipo-modelo').value.trim();
+  const clienteId = +document.getElementById('equipo-clienteId').value;
+  if (!marca || !modelo) { showToast('Marca y modelo son obligatorios', 'error'); return; }
+  if (!clienteId) { showToast('Selecciona un cliente', 'error'); return; }
+  const fechaRaw = document.getElementById('equipo-fecha').value;
+  const body = {
+    clienteId,
+    marca,
+    modelo,
+    numeroSerie: document.getElementById('equipo-serie').value.trim() || null,
+    tonelajeBtu: document.getElementById('equipo-btu').value.trim() || null,
+    ubicacion: document.getElementById('equipo-ubicacion').value.trim() || null,
+    fechaInstalacion: fechaRaw || null,
+  };
+  try {
+    if (id) {
+      await apiFetch(`/api/Equipos/${id}`, { method: 'PUT', body: JSON.stringify({ id: +id, ...body, isActive: document.getElementById('equipo-activo').value === 'true' }) });
+      showToast('Equipo actualizado');
+    } else {
+      await apiFetch('/api/Equipos', { method: 'POST', body: JSON.stringify(body) });
+      showToast('Equipo creado');
+    }
+    closeModal('modal-equipo');
+    await loadAll();
+  } catch {}
+}
+
+async function deleteEquipo(id, nombre) {
+  if (!confirm(`¿Eliminar el equipo "${nombre}"?`)) return;
+  try {
+    await apiFetch(`/api/Equipos/${id}`, { method: 'DELETE' });
+    showToast('Equipo eliminado');
+    await loadAll();
+  } catch {}
+}
+
+// ──────────────────────────── SERVICIOS ────────────────────────────
+function renderServicios(list) {
+  const tbody = document.getElementById('tbody-servicios');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = list.map(s => `
+    <tr>
+      <td class="text-muted">${fmtDate(s.fechaServicio)}</td>
+      <td><span class="badge badge-tipo">${s.tipoServicio}</span></td>
+      <td>
+        <span style="font-weight:500">${s.clienteNombre || '—'}</span>
+        <div class="text-muted">${s.equipoDesc || ''}</div>
+      </td>
+      <td>${s.tecnicoNombre || '—'}</td>
+      <td style="font-weight:500">${fmtMoney(s.costo)}</td>
+      <td>${estadoBadge(s.estado)}</td>
+      <td><div class="actions-cell">
+        <button class="action-btn" title="Editar" onclick="editServicio(${s.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="action-btn" title="Eliminar" onclick="deleteServicio(${s.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function filterServicios() {
+  const q = document.getElementById('search-servicios').value.toLowerCase();
+  const tipo = document.getElementById('filter-tipo').value;
+  const estado = document.getElementById('filter-estado').value;
+  renderServicios(servicios.filter(s => {
+    const matchQ = (s.clienteNombre || '').toLowerCase().includes(q) || (s.tecnicoNombre || '').toLowerCase().includes(q) || (s.descripcion || '').toLowerCase().includes(q);
+    const matchTipo = !tipo || s.tipoServicio === tipo;
+    const matchEst = !estado || s.estado === estado;
+    return matchQ && matchTipo && matchEst;
+  }));
+}
+
+function openNuevoServicio() {
+  document.getElementById('modal-servicio-title').textContent = 'Nuevo servicio';
+  document.getElementById('servicio-id').value = '';
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById('servicio-fecha').value = now.toISOString().slice(0, 16);
+  document.getElementById('servicio-descripcion').value = '';
+  document.getElementById('servicio-costo').value = '';
+  document.getElementById('servicio-observaciones').value = '';
+  document.getElementById('servicio-estado').value = 'Pendiente';
+  document.getElementById('servicio-tipo').value = 'Mantenimiento';
+  const eqSel = document.getElementById('servicio-equipoId');
+  eqSel.innerHTML = equipos.filter(e => e.isActive).map(e => `<option value="${e.id}">${e.marca} ${e.modelo} — ${e.clienteNombre}</option>`).join('');
+  const tecSel = document.getElementById('servicio-tecnicoId');
+  tecSel.innerHTML = tecnicos.filter(t => t.isActive).map(t => `<option value="${t.id}">${t.nombreCompleto}</option>`).join('');
+  openModal('modal-servicio');
+}
+
+function editServicio(id) {
+  const s = servicios.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('modal-servicio-title').textContent = 'Editar servicio';
+  document.getElementById('servicio-id').value = s.id;
+  const eqSel = document.getElementById('servicio-equipoId');
+  eqSel.innerHTML = equipos.map(e => `<option value="${e.id}" ${e.id === s.equipoId ? 'selected' : ''}>${e.marca} ${e.modelo} — ${e.clienteNombre}</option>`).join('');
+  const tecSel = document.getElementById('servicio-tecnicoId');
+  tecSel.innerHTML = tecnicos.map(t => `<option value="${t.id}" ${t.id === s.tecnicoId ? 'selected' : ''}>${t.nombreCompleto}</option>`).join('');
+  const fecha = new Date(s.fechaServicio);
+  fecha.setMinutes(fecha.getMinutes() - fecha.getTimezoneOffset());
+  document.getElementById('servicio-fecha').value = fecha.toISOString().slice(0, 16);
+  document.getElementById('servicio-tipo').value = s.tipoServicio;
+  document.getElementById('servicio-descripcion').value = s.descripcion || '';
+  document.getElementById('servicio-costo').value = s.costo;
+  document.getElementById('servicio-estado').value = s.estado;
+  document.getElementById('servicio-observaciones').value = s.observaciones || '';
+  openModal('modal-servicio');
+}
+
+async function saveServicio() {
+  const id = document.getElementById('servicio-id').value;
+  const equipoId = +document.getElementById('servicio-equipoId').value;
+  const tecnicoId = +document.getElementById('servicio-tecnicoId').value;
+  const costo = parseFloat(document.getElementById('servicio-costo').value);
+  if (!equipoId) { showToast('Selecciona un equipo', 'error'); return; }
+  if (!tecnicoId) { showToast('Selecciona un técnico', 'error'); return; }
+  if (isNaN(costo) || costo < 0) { showToast('El costo debe ser un número positivo', 'error'); return; }
+  const body = {
+    equipoId, tecnicoId,
+    fechaServicio: document.getElementById('servicio-fecha').value,
+    tipoServicio: document.getElementById('servicio-tipo').value,
+    descripcion: document.getElementById('servicio-descripcion').value.trim() || null,
+    costo,
+    estado: document.getElementById('servicio-estado').value,
+    observaciones: document.getElementById('servicio-observaciones').value.trim() || null,
+  };
+  try {
+    if (id) {
+      await apiFetch(`/api/Servicios/${id}`, { method: 'PUT', body: JSON.stringify({ id: +id, ...body }) });
+      showToast('Servicio actualizado');
+    } else {
+      await apiFetch('/api/Servicios', { method: 'POST', body: JSON.stringify(body) });
+      showToast('Servicio creado');
+    }
+    closeModal('modal-servicio');
+    await loadAll();
+  } catch {}
+}
+
+async function deleteServicio(id) {
+  if (!confirm('¿Eliminar este servicio?')) return;
+  try {
+    await apiFetch(`/api/Servicios/${id}`, { method: 'DELETE' });
+    showToast('Servicio eliminado');
+    await loadAll();
+  } catch {}
+}
+
+// ──────────────────────────── INIT ────────────────────────────
+loadAll();
+</script>
+</body>
+</html>
